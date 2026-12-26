@@ -29,10 +29,35 @@ OK影视、TVBox 配置文件。所有资源均来自于各路大神无私分享
 
 订阅示例：
 
-- `https://raw.githubusercontent.com/qist/tvbox/master/jsm.json`
-- `https://qist.wyfc.qzz.io/jsm.json`（Cloudflare Pages 构建）
+- `https://gh-proxy.com/https://raw.githubusercontent.com/jauncehome/tvbox/master/jsm.json`（国内直连，实时回源）
+- `https://gcore.jsdelivr.net/gh/jauncehome/tvbox@master/jsm.json`（国内直连，最多缓存 12h）
+- `https://raw.githubusercontent.com/jauncehome/tvbox/master/jsm.json`（需科学上网，国内入口见下）
+- `https://qist.wyfc.qzz.io/jsm.json`（上游自有域名，Cloudflare Pages 构建）
 
-GitHub 加速前缀可选：`https://github.moeyy.xyz`、`https://mirror.ghproxy.com/`、`https://gh-proxy.com/`、`https://ghproxy.net/`。
+## 国内访问入口
+
+`raw.githubusercontent.com`、`github.com` 在国内通常被 DNS 污染或直接阻断，订阅请改用下面的镜像。以下地址均在 2026-12-26 实测可取到 `jsm.json` 原文：
+
+| 通道 | 直链 | 实测 | 备注 |
+| --- | --- | --- | --- |
+| jsDelivr gcore | `https://gcore.jsdelivr.net/gh/jauncehome/tvbox@master/jsm.json` | 0.8–1.8s | 最快；边缘缓存 `s-maxage=43200`，改配置后最多 12h 生效 |
+| jsDelivr 主站 | `https://cdn.jsdelivr.net/gh/jauncehome/tvbox@master/jsm.json` | 1.5–2.6s | `@master` 会 302 到具体 commit，锁版本可写 `@<sha>` |
+| jsDelivr testingcf | `https://testingcf.jsdelivr.net/gh/jauncehome/tvbox@master/jsm.json` | 1.9–2.2s | Cloudflare 线路，主站被墙时备选 |
+| gh-proxy | `https://gh-proxy.com/https://raw.githubusercontent.com/jauncehome/tvbox/master/jsm.json` | 1.0s | 实时回源、几乎无缓存，改了立刻生效 |
+| ghproxy | `https://ghproxy.net/https://raw.githubusercontent.com/jauncehome/tvbox/master/jsm.json` | 1.5–2.8s | 同上，稳定性略逊 |
+
+直播清单同样可达（配置中的 `./tv.m3u` 按订阅地址所在目录解析，无需额外改动）：
+
+- `https://gcore.jsdelivr.net/gh/jauncehome/tvbox@master/tv.m3u`
+- `https://gh-proxy.com/https://raw.githubusercontent.com/jauncehome/tvbox/master/tv.m3u`
+
+注意：
+
+1. `https://github.moeyy.xyz`、`https://mirror.ghproxy.com` 已确认被 DNS 污染（解析到 Facebook 段 IPv6 后连接失败），`https://ghp.ci` 已 NXDOMAIN，不要再写进配置。
+2. **不要把 Gitee raw 当订阅地址**，两个原因：
+   - 内容审核：含大量影视/直播接口的配置（`jsm.json`、`tvboxtv.txt`、`XYQ.json` 这类）常被判定违规，raw 直接返回 `451 The content may contain violation information`（同仓库的 `.m3u`、`.jar` 不一定命中），换 UA、走 `api/v5/.../contents/` 都绕不过，只有 git 协议正常。
+   - 直链不稳定：Gitee raw 现在统一 302 到 `raw.giteeusercontent.com/...?signature=…` 的带签名临时地址，签名会过期，无法作为长期直链。
+3. 公益加速域名随时可能更换，长期订阅优先用自有域名或自建回源。
 
 ## 客户端
 
